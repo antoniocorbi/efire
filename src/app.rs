@@ -1,3 +1,61 @@
+
+// Copyright (C) 2023
+
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+// -- Uses: ---------------------------------------------------------------
+use eframe::egui::Color32;
+
+// -- Constants: ----------------------------------------------------------
+const WIDTH : usize = 400;
+const HEIGHT: usize = 300;
+const SIZE:   usize = WIDTH * HEIGHT;
+const PALSIZE:usize = 256;
+
+// -- Types: --------------------------------------------------------------
+#[allow(unused)]
+type Color = Color32;
+type Palette = [Color; PALSIZE];
+
+
+// -- Functions: ----------------------------------------------------------
+fn generate_palette() -> Palette {
+    let mut pal: Palette = [ Color::default(); PALSIZE ];
+
+    // Black to Red
+    for i in 0..=84 {
+        pal[i].r = (i * (0xFF / 85)) as u8;
+    }
+
+    // Red to Yellow
+    for i in 85..=169 {
+        pal[i].r = 255;
+        pal[i].g = ((i-85) * (0xFF / 85)) as u8;
+    }
+
+    // Yellow to White
+    for i in 170..=255 {
+        pal[i].r = 255;
+        pal[i].g = 255;
+        pal[i].b = ((i-170) * (0xFF / 85)) as u8;
+    }
+
+    // Return the palette
+    pal
+}
+
+
 /// We derive Deserialize/Serialize so we can persist app state on shutdown.
 #[derive(serde::Deserialize, serde::Serialize)]
 #[serde(default)] // if we add new fields, give them default values when deserializing old state
