@@ -16,6 +16,7 @@
 
 // -- Uses: ---------------------------------------------------------------
 use eframe::egui::Color32;
+use tinyrand::*;
 
 // -- Constants: ----------------------------------------------------------
 const WIDTH : usize = 400;
@@ -27,7 +28,7 @@ const PALSIZE:usize = 256;
 #[allow(unused)]
 type Color = Color32;
 type Palette = [Color; PALSIZE];
-
+type  HeatBuff = [u8; SIZE];
 
 // -- Functions: ----------------------------------------------------------
 fn generate_palette() -> Palette {
@@ -35,20 +36,20 @@ fn generate_palette() -> Palette {
 
     // Black to Red
     for i in 0..=84 {
-        pal[i].r = (i * (0xFF / 85)) as u8;
+        pal[i][0] = (i * (0xFF / 85)) as u8;
     }
 
     // Red to Yellow
     for i in 85..=169 {
-        pal[i].r = 255;
-        pal[i].g = ((i-85) * (0xFF / 85)) as u8;
+        pal[i][0] = 255;
+        pal[i][1] = ((i-85) * (0xFF / 85)) as u8;
     }
 
     // Yellow to White
     for i in 170..=255 {
-        pal[i].r = 255;
-        pal[i].g = 255;
-        pal[i].b = ((i-170) * (0xFF / 85)) as u8;
+        pal[i][0] = 255;
+        pal[i][1] = 255;
+        pal[i][2] = ((i-170) * (0xFF / 85)) as u8;
     }
 
     // Return the palette
@@ -57,23 +58,46 @@ fn generate_palette() -> Palette {
 
 
 /// We derive Deserialize/Serialize so we can persist app state on shutdown.
-#[derive(serde::Deserialize, serde::Serialize)]
-#[serde(default)] // if we add new fields, give them default values when deserializing old state
+// #[derive(serde::Deserialize, serde::Serialize)]
+// #[serde(default)] // if we add new fields, give them default values when deserializing old state
 pub struct TemplateApp {
     // Example stuff:
     label: String,
 
     // this how you opt-out of serialization of a member
-    #[serde(skip)]
+    // #[serde(skip)]
     value: f32,
+
+    // The fire palette
+    pal: Palette,
+
+    // The fire buffer
+    fire_buffer: HeatBuff,
+
+    // The rng
+    rng: Wyrand,
 }
 
 impl Default for TemplateApp {
     fn default() -> Self {
+        let pal = generate_palette();
+
+        // Fire Buffer: Our CPU screen buffer data, but in HEAT values. This is
+        //    the one we use for all fire calculations. However, before drawing
+        //    it, we will have to convert it to Colors using the palette
+        let fire_buffer: HeatBuff = [ 0u8; SIZE ];
+
+        // rng: Our tiny random number generator
+        let rng = StdRand::default();
+
+
         Self {
             // Example stuff:
             label: "Hello World!".to_owned(),
             value: 2.7,
+            pal,
+            fire_buffer,
+            rng
         }
     }
 }
@@ -86,9 +110,10 @@ impl TemplateApp {
 
         // Load previous app state (if any).
         // Note that you must enable the `persistence` feature for this to work.
-        if let Some(storage) = cc.storage {
-            return eframe::get_value(storage, eframe::APP_KEY).unwrap_or_default();
-        }
+
+        // if let Some(storage) = cc.storage {
+        //     return eframe::get_value(storage, eframe::APP_KEY).unwrap_or_default();
+        // }
 
         Default::default()
     }
@@ -96,14 +121,14 @@ impl TemplateApp {
 
 impl eframe::App for TemplateApp {
     /// Called by the frame work to save state before shutdown.
-    fn save(&mut self, storage: &mut dyn eframe::Storage) {
-        eframe::set_value(storage, eframe::APP_KEY, self);
-    }
+    // fn save(&mut self, storage: &mut dyn eframe::Storage) {
+    //     eframe::set_value(storage, eframe::APP_KEY, self);
+    // }
 
     /// Called each time the UI needs repainting, which may be many times per second.
     /// Put your widgets into a `SidePanel`, `TopPanel`, `CentralPanel`, `Window` or `Area`.
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
-        let Self { label, value } = self;
+        let Self { label, value, pal, fire_buffer, rng } = self;
 
         // Examples of how to create different panels and windows.
         // Pick whichever suits you.
