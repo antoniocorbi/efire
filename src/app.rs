@@ -28,9 +28,11 @@ const PALSIZE:usize = 256;
 #[allow(unused)]
 type Color = Color32;
 type Palette = [Color; PALSIZE];
-type  HeatBuff = [u8; SIZE];
+type HeatBuff = [u8; SIZE];
 
 // -- Functions: ----------------------------------------------------------
+
+// -- Code from rust-vs-c: V ----------------------------------------------
 fn generate_palette() -> Palette {
     let mut pal: Palette = [ Color::default(); PALSIZE ];
 
@@ -56,6 +58,51 @@ fn generate_palette() -> Palette {
     pal
 }
 
+///////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////
+/// Fill the bottom of the fire_buffer with the ashes. The ashes are no
+/// more than random heat values in the bottom of the screen.
+///
+fn fill_bottom_with_random_ashes(fire_buf: &mut [u8], rng: &mut Wyrand) {
+    let end   = fire_buf.len(); // Last pixel at the end of the buffer
+    let start = end - WIDTH;    // 1 row earlier, first pixel
+    for x in start..end {
+        fire_buf[x] = rng.next_range(0..PALSIZE) as u8;
+    }
+}
+
+///////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////
+/// Apply the convolution filter (the fire effect) to the whole fire buffer
+/// to calculate the next frame of the fire effect. The convolution effect
+/// is a weighted matrix. For each pixel we sum up weighted heat values from
+/// influencing surrounding pixels, then we average all of them. The fire
+/// dissipates because the average is calculated using integer arithmetics,
+/// which makes the calculation lose decimal digits, losing heat.
+///
+fn calculate_next_fire_frame(fire_buf: &mut[u8]) {
+    // Create a copy of the fire buffer before modifying it
+    let mut old_fire_buf = [0u8; SIZE];
+    old_fire_buf.clone_from_slice(fire_buf);
+
+    // For all pixels in the fire_buffer, top to bottom
+    for y in 0..299 {
+        for x in 1..399 {
+            let i = (y*WIDTH + x) as usize;   // i = index from (x,y) coords
+
+            // This Pixel = weighted average of surrounding pixels
+            fire_buf[i] = ((
+                    10 * old_fire_buf[i - 1] as u64
+                +   20 * old_fire_buf[i + 0] as u64
+                +   10 * old_fire_buf[i + 1] as u64
+                +  160 * old_fire_buf[i - 1 + 400] as u64
+                +  320 * old_fire_buf[i + 0 + 400] as u64
+                +  160 * old_fire_buf[i + 1 + 400] as u64
+            ) / 680) as u8;
+        }
+    }
+}
+// -- Code from rust-vs-c: ^ ----------------------------------------------
 
 /// We derive Deserialize/Serialize so we can persist app state on shutdown.
 // #[derive(serde::Deserialize, serde::Serialize)]
