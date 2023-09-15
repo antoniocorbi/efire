@@ -15,7 +15,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 // -- Uses: ---------------------------------------------------------------
-use eframe::egui::Color32;
+use eframe::egui::{Color32, Frame, Vec2, Pos2, Rect, Sense, emath};
 use tinyrand::*;
 
 // -- Constants: ----------------------------------------------------------
@@ -86,8 +86,8 @@ fn calculate_next_fire_frame(fire_buf: &mut[u8]) {
     old_fire_buf.clone_from_slice(fire_buf);
 
     // For all pixels in the fire_buffer, top to bottom
-    for y in 0..299 {
-        for x in 1..399 {
+    for y in 0..(HEIGHT-1) {
+        for x in 1..(WIDTH-1) {
             let i = (y*WIDTH + x) as usize;   // i = index from (x,y) coords
 
             // This Pixel = weighted average of surrounding pixels
@@ -95,13 +95,47 @@ fn calculate_next_fire_frame(fire_buf: &mut[u8]) {
                     10 * old_fire_buf[i - 1] as u64
                 +   20 * old_fire_buf[i + 0] as u64
                 +   10 * old_fire_buf[i + 1] as u64
-                +  160 * old_fire_buf[i - 1 + 400] as u64
-                +  320 * old_fire_buf[i + 0 + 400] as u64
-                +  160 * old_fire_buf[i + 1 + 400] as u64
+                +  160 * old_fire_buf[i - 1 + WIDTH] as u64
+                +  320 * old_fire_buf[i + 0 + WIDTH] as u64
+                +  160 * old_fire_buf[i + 1 + WIDTH] as u64
             ) / 680) as u8;
         }
     }
 }
+
+///////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////
+/// Draw the palette to the screen buffer (CPU) as a 4-pixel-wide
+/// vertical line
+///
+fn draw_the_palette(screen: &mut [Color], pal: &[Color]) {
+    const X:usize = 50;
+
+    for y in 0..pal.len() {
+        let init = y*WIDTH + X;    // Coordinates (x,y)
+        let pixels = &mut screen[ init..(init+4) ];
+        pixels[0] = pal[y];
+        pixels[1] = pal[y];
+        pixels[2] = pal[y];
+        pixels[3] = pal[y];
+    }
+}
+
+///////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////
+/// Performs all the operations required to draw the next frame in the CPU
+/// image, using the previous frame as input
+///
+fn draw_next_frame(screen: &mut [Color], fire_buf: &mut[u8], pal: &[Color], rng: &mut Wyrand) {
+    // Just for visual debugging purposes
+    draw_the_palette(screen, pal);
+
+    // Actual steps to calculate next frame
+    fill_bottom_with_random_ashes(fire_buf, rng);
+    calculate_next_fire_frame(fire_buf);
+    //convert_fire_buffer_to_screen(fire_buf, pal, screen);
+}
+
 // -- Code from rust-vs-c: ^ ----------------------------------------------
 
 /// We derive Deserialize/Serialize so we can persist app state on shutdown.
@@ -174,7 +208,7 @@ impl eframe::App for TemplateApp {
 
     /// Called each time the UI needs repainting, which may be many times per second.
     /// Put your widgets into a `SidePanel`, `TopPanel`, `CentralPanel`, `Window` or `Area`.
-    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+    fn update(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
         let Self { label, value, pal, fire_buffer, rng } = self;
 
         // Examples of how to create different panels and windows.
@@ -188,7 +222,7 @@ impl eframe::App for TemplateApp {
             egui::menu::bar(ui, |ui| {
                 ui.menu_button("File", |ui| {
                     if ui.button("Quit").clicked() {
-                        _frame.close();
+                        frame.close();
                     }
                 });
             });
@@ -225,13 +259,27 @@ impl eframe::App for TemplateApp {
         egui::CentralPanel::default().show(ctx, |ui| {
             // The central panel the region left after adding TopPanel's and SidePanel's
 
-            ui.heading("eframe template");
+            ui.heading("Fire Effect in Rust+egui");
             ui.hyperlink("https://github.com/emilk/eframe_template");
             ui.add(egui::github_link_file!(
                 "https://github.com/emilk/eframe_template/blob/master/",
                 "Source code."
             ));
             egui::warn_if_debug_build(ui);
+
+            Frame::canvas(ui.style()).show(ui, |ui| {
+                //self.ui_content(ui);
+                let (response, painter) =
+                    ui.allocate_painter(Vec2::new(ui.available_width(),
+                                                  ui.available_height()),
+                                        Sense::hover());
+
+                let to_screen = emath::RectTransform::from_to(
+                    Rect::from_min_size(Pos2::ZERO, response.rect.size()),
+                    response.rect,
+                );
+
+            });
         });
 
         if false {
