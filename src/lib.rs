@@ -2,3 +2,6 @@
 
 mod app;
 pub use app::AppModel;
+
+mod efire;
+use efire::generate_palette;
