@@ -16,22 +16,25 @@
 
 // -- Uses: ---------------------------------------------------------------
 use std::vec::Vec;
-use eframe::egui::{ Color32, Frame, Vec2, Pos2, pos2, Rect, Sense, Stroke,
-                    emath, epaint::{self, CubicBezierShape, PathShape,
-                                    QuadraticBezierShape}, Shape::{self, *} };
+
+use eframe::egui::{ Color32, Frame, Vec2, Pos2, pos2, Rect, Sense,
+                    Stroke, emath, epaint::{self, CubicBezierShape,
+                    PathShape, QuadraticBezierShape}, Shape::{self, *}
+                    };
+
 use tinyrand::*;
 
 // -- Constants: ----------------------------------------------------------
-const WIDTH : usize = 400;
-const HEIGHT: usize = 300;
-const SIZE:   usize = WIDTH * HEIGHT;
-const PALSIZE:usize = 256;
+pub const WIDTH : usize = 400;
+pub const HEIGHT: usize = 300;
+pub const SIZE:   usize = WIDTH * HEIGHT;
+pub const PALSIZE:usize = 256;
 
 // -- Types: --------------------------------------------------------------
 #[allow(unused)]
-type Color = Color32;
-type Palette = [Color; PALSIZE];
-type HeatBuff = [u8; SIZE];
+pub type Color = Color32;
+pub type Palette = [Color; PALSIZE];
+pub type HeatBuff = [u8; SIZE];
 
 // -- Functions: ----------------------------------------------------------
 
