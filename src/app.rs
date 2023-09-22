@@ -75,6 +75,9 @@ pub struct AppModel {
     aux_stroke: Stroke,
 
     bounding_box_stroke: Stroke,
+
+    /// First image
+    texture1: Option<egui::TextureHandle>,
 }
 
 impl Default for AppModel {
@@ -108,6 +111,7 @@ impl Default for AppModel {
             fill: Color32::from_rgb(50, 100, 150).linear_multiply(0.25),
             aux_stroke: Stroke::new(1.0, Color32::RED.linear_multiply(0.25)),
             bounding_box_stroke: Stroke::new(0.0, Color32::LIGHT_GREEN.linear_multiply(0.25)),
+            texture1: None,
         }
     }
 }
@@ -139,7 +143,7 @@ impl eframe::App for AppModel {
     /// Put your widgets into a `SidePanel`, `TopPanel`, `CentralPanel`, `Window` or `Area`.
     fn update(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
         let Self { label, value, pal, fire_buffer, rng, degree, control_points,
-                   stroke, fill, aux_stroke, bounding_box_stroke } = self;
+                   stroke, fill, aux_stroke, bounding_box_stroke, texture1 } = self;
 
         // Examples of how to create different panels and windows.
         // Pick whichever suits you.
@@ -186,6 +190,23 @@ impl eframe::App for AppModel {
             });
         });
 
+        fn load_image1(appm: &mut AppModel, ui: &mut egui::Ui) {
+            let texture: &egui::TextureHandle = appm.texture1.get_or_insert_with(|| {
+                // Load the texture only once.
+                ui.ctx().load_texture(
+                    "my-image",
+                    egui::ColorImage::example(),
+                    Default::default()
+                )
+            });
+
+            // Show the image:
+            //ui.add(egui::Image::new(texture, texture.size_vec2()));
+
+            // Shorter version:
+            ui.image(texture, texture.size_vec2());
+        }
+
         egui::CentralPanel::default().show(ctx, |ui| {
             // The central panel the region left after adding TopPanel's and SidePanel's
 
@@ -198,6 +219,13 @@ impl eframe::App for AppModel {
             egui::warn_if_debug_build(ui);
 
             Frame::canvas(ui.style()).show(ui, |ui| {
+                // 1. The first image
+                load_image1(self, ui);
+
+                // 2. Load first image again
+                load_image1(self, ui);
+
+                // 3. Bezier curve
                 //self.ui_content(ui);
                 let (response, painter) =
                     ui.allocate_painter(Vec2::new(ui.available_width(),
@@ -271,6 +299,7 @@ impl eframe::App for AppModel {
 
                 painter.add(PathShape::line(points_in_screen, self.aux_stroke));
                 painter.extend(control_point_shapes);
+
             });
         });
 
