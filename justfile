@@ -13,8 +13,14 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-# Justfile for Juliaset
-# Antonio Corbi 2023.07.14
+# Justfile for efire
+# Antonio Corbi 2023.09.22
+
+# Aliases
+
+alias b := build
+alias r := run
+alias d := doc
 
 # List this help
 @default:
@@ -32,16 +38,16 @@
   cargo update
 
 # Build gui crate
-@gui:
+@build:
     echo Building GUI...
     cargo b
 
 # Run gui crate
-@rgui:
+@run:
     #! /bin/sh
     echo Running GUI...
     if [[ $(grep -ci nixos /etc/lsb-release) > 1 ]]; then
-      nix-shell shell.nix --command "cargo r --release"
+      nix-shell shell.nix --command "cargo r"
     else
       cargo r --release
     fi
