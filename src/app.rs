@@ -15,7 +15,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 // -- Uses: ---------------------------------------------------------------
-use egui_extras::image::RetainedImage;
+use egui_extras::RetainedImage;
 use std::fs::File;
 
 use std::vec::Vec;
@@ -84,7 +84,7 @@ pub struct AppModel {
     texture1: Option<egui::TextureHandle>,
 
     /// Second image
-    texture2: Option<egui::TextureHandle>,
+    img2: Option<RetainedImage>,
 }
 
 impl Default for AppModel {
@@ -119,7 +119,7 @@ impl Default for AppModel {
             aux_stroke: Stroke::new(1.0, Color32::RED.linear_multiply(0.25)),
             bounding_box_stroke: Stroke::new(0.0, Color32::LIGHT_GREEN.linear_multiply(0.25)),
             texture1: None,
-            texture2: None,
+            img2: None,
         }
     }
 }
@@ -153,7 +153,7 @@ impl eframe::App for AppModel {
 
         let Self { label, value, pal, fire_buffer, rng, degree,
                    control_points, stroke, fill, aux_stroke,
-                   bounding_box_stroke, texture1, texture2, } = self;
+                   bounding_box_stroke, texture1, img2, } = self;
 
         // Examples of how to create different panels and windows.
         // Pick whichever suits you.
@@ -218,31 +218,20 @@ impl eframe::App for AppModel {
         }
 
         // https://stackoverflow.com/questions/75728074/simplest-way-to-display-an-image-from-a-filepath
-        fn load_image2(appm: &mut AppModel, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
+        fn load_image2(appm: &mut AppModel, ui: &mut egui::Ui, frame: &mut eframe::Frame) -> std::io::Result<()> {
+            use std::io::Read;
 
-            if appm.texture2.is_none() {
-                // Load the image:
-                let image_data = include_bytes!("assets/icon-256.png");
-                use image::GenericImageView;
-                let image = image::load_from_memory(image_data).expect("Failed to load image2");
-                let image_buffer = image.to_rgba8();
-                let size = (image.width() as usize, image.height() as usize);
-                let pixels = image_buffer.into_vec();
-                assert_eq!(size.0 * size.1 * 4, pixels.len());
-                let pixels: Vec<_> = pixels
-                    .chunks_exact(4)
-                    .map(|p| egui::Color32::from_rgba_unmultiplied(p[0], p[1], p[2], p[3]))
-                    .collect();
+            let filename = "assets/icon-256.png";
 
-                // Allocate a texture:
-                let texture = frame
-                    .tex_allocator()
-                    .alloc_srgba_premultiplied(size, &pixels);
-                let size = egui::Vec2::new(size.0 as f32, size.1 as f32);
-                appm.texture2 = Some(texture);
+            if appm.img2.is_none() {
+                let mut buffer = vec![];
+                File::open (filename)?.read_to_end (&mut buffer)?;
+                appm.img2 = RetainedImage::from_image_bytes (filename, &buffer[..])?;
+
             }
 
-            ui.image(appm.texture2.get_or_insert(None), size);
+            //ui.image(appm.texture2.get_or_insert(None), size);
+            Ok(())
         };
 
 
