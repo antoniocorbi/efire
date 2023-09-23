@@ -225,11 +225,14 @@ impl eframe::App for AppModel {
 
             if appm.img2.is_none() {
                 let mut buffer = vec![];
-                File::open (filename)?.read_to_end (&mut buffer)?;
-                appm.img2 = RetainedImage::from_image_bytes (filename, &buffer[..])?;
-
+                File::open (filename).unwrap().read_to_end (&mut buffer);
+                appm.img2 = RetainedImage::from_image_bytes(filename, &buffer).ok();
             }
 
+            ui.add(egui::ImageButton::new(
+                appm.img2.as_ref().unwrap().texture_id(ui.ctx()),
+                appm.img2.as_ref().unwrap().size_vec2(),
+            ));
             //ui.image(appm.texture2.get_or_insert(None), size);
             Ok(())
         };
@@ -251,7 +254,7 @@ impl eframe::App for AppModel {
                 load_image1(self, ui);
 
                 // 2. Load 2nd image from a file
-                load_image2(self, ui, frame);
+                let _ = load_image2(self, ui, frame);
 
                 // 3. Bezier curve
                 //self.ui_content(ui);
