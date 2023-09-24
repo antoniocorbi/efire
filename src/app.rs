@@ -225,18 +225,21 @@ impl eframe::App for AppModel {
 
             if appm.img2.is_none() {
                 let mut buffer = vec![];
-                File::open (filename).unwrap().read_to_end (&mut buffer);
+                File::open (filename).unwrap().read_to_end (&mut buffer)?;
                 appm.img2 = RetainedImage::from_image_bytes(filename, &buffer).ok();
             }
 
-            ui.add(egui::ImageButton::new(
-                appm.img2.as_ref().unwrap().texture_id(ui.ctx()),
-                appm.img2.as_ref().unwrap().size_vec2(),
-            ));
-            //ui.image(appm.texture2.get_or_insert(None), size);
-            Ok(())
-        };
+            // ui.add(egui::ImageButton::new(
+            //     appm.img2.as_ref().unwrap().texture_id(ui.ctx()),
+            //     appm.img2.as_ref().unwrap().size_vec2(),
+            // ));
 
+            let size = appm.img2.as_ref().unwrap().size_vec2();
+            let tid = appm.img2.as_ref().unwrap().texture_id(ui.ctx());
+            ui.image(tid, size);
+
+            Ok(())
+        }
 
         egui::CentralPanel::default().show(ctx, |ui| {
             // The central panel the region left after adding TopPanel's and SidePanel's
