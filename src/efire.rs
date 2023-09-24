@@ -108,17 +108,32 @@ fn draw_the_palette(screen: &mut [Color], pal: &[Color]) {
 
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
+/// Convert the fire_buffer (heat values) to Screen Buffer (Colors in our
+/// CPU Image). We use the palette for this conversion. Each HEAT value
+/// corresponds to a color, which is defined in the palette.
+///
+fn convert_fire_buffer_to_screen(fire_buf: &[u8], pal: &[Color], screen: &mut [Color]) {
+    for i in 0..fire_buf.len() {
+        let heat = fire_buf[i] as usize; // Get next heat value
+        screen[i] = pal[ heat ]; // Convert it to Color value
+    }
+}
+
+///////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////
 /// Performs all the operations required to draw the next frame in the CPU
 /// image, using the previous frame as input
 ///
-fn draw_next_frame(screen: &mut [Color], fire_buf: &mut[u8], pal: &[Color], rng: &mut Wyrand) {
+pub fn draw_next_frame(screen: &mut [Color], fire_buf: &mut[u8], pal: &[Color], rng: &mut Wyrand) {
     // Just for visual debugging purposes
-    draw_the_palette(screen, pal);
+    // draw_the_palette(screen, pal);
 
     // Actual steps to calculate next frame
     fill_bottom_with_random_ashes(fire_buf, rng);
     calculate_next_fire_frame(fire_buf);
-    //convert_fire_buffer_to_screen(fire_buf, pal, screen);
+    convert_fire_buffer_to_screen(fire_buf, pal, screen);
+
+    println!("FRAME!");
 }
 
 // -- Code from rust-vs-c: ^ ----------------------------------------------

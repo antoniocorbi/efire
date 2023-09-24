@@ -26,6 +26,7 @@ use eframe::egui::{
                             PathShape, QuadraticBezierShape}, Shape::{self, *}
 };
 
+use crate::efire::draw_next_frame;
 use tinyrand::*;
 
 // -- Constants: ----------------------------------------------------------
@@ -36,8 +37,9 @@ pub const PALSIZE:usize = 256;
 
 // -- Types: --------------------------------------------------------------
 #[allow(unused)]
-pub type Color = Color32;
-pub type Palette = [Color; PALSIZE];
+pub type Color    = Color32;
+pub type Palette  = [Color; PALSIZE];
+pub type ScrBuff  = [Color; SIZE];
 pub type HeatBuff = [u8; SIZE];
 
 // -- Functions: ----------------------------------------------------------
@@ -59,6 +61,9 @@ pub struct AppModel {
 
     // The fire buffer
     fire_buffer: HeatBuff,
+
+    // The screen buffer
+    screen: ScrBuff,
 
     // The rng
     rng: Wyrand,
@@ -96,6 +101,9 @@ impl Default for AppModel {
         //    it, we will have to convert it to Colors using the palette
         let fire_buffer: HeatBuff = [ 0u8; SIZE ];
 
+        // Our screen buffer
+        let screen: ScrBuff = [Color32::from_rgb(0, 0, 0); SIZE];
+
         // rng: Our tiny random number generator
         let rng = StdRand::default();
 
@@ -106,6 +114,7 @@ impl Default for AppModel {
             value: 2.7,
             pal,
             fire_buffer,
+            screen,
             rng,
             degree: 3,
             control_points: [
@@ -151,8 +160,8 @@ impl eframe::App for AppModel {
     /// Put your widgets into a `SidePanel`, `TopPanel`, `CentralPanel`, `Window` or `Area`.
     fn update(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
 
-        let Self { label, value, pal, fire_buffer, rng, degree,
-                   control_points, stroke, fill, aux_stroke,
+        let Self { label, value, pal, fire_buffer, screen, rng,
+                   degree, control_points, stroke, fill, aux_stroke,
                    bounding_box_stroke, texture1, img2, } = self;
 
         // Examples of how to create different panels and windows.
@@ -218,7 +227,7 @@ impl eframe::App for AppModel {
         }
 
         // https://stackoverflow.com/questions/75728074/simplest-way-to-display-an-image-from-a-filepath
-        fn load_image2(appm: &mut AppModel, ui: &mut egui::Ui, frame: &mut eframe::Frame) -> std::io::Result<()> {
+        fn load_image2(appm: &mut AppModel, ui: &mut egui::Ui, frame: &mut eframe::Frame) -> Result<(), Box<dyn std::error::Error>> {
             use std::io::Read;
 
             let filename = "assets/icon-256.png";
@@ -241,6 +250,35 @@ impl eframe::App for AppModel {
             Ok(())
         }
 
+        fn load_fire_image(appm: &mut AppModel, ui: &mut egui::Ui) {
+            let screen = &mut appm.screen;
+            let fbuff  = &mut appm.fire_buffer;
+            let pal    = &appm.pal;
+            let rng    = &mut appm.rng;
+
+            draw_next_frame(screen, fbuff, pal, rng);
+
+            // dbg!(screen);
+            // dbg!(appm.screen);
+
+            let scrbuff_as_u8 = unsafe {
+                std::mem::transmute::<&ScrBuff, &[u8; 4*SIZE]>(&appm.screen)
+            };
+
+            // if appm.img2.is_none() {
+            //     appm.img2 = RetainedImage::from_image_bytes("fire", &appm.screen).ok();
+            // }
+
+            if appm.img2.is_none() {
+                appm.img2 = RetainedImage::from_image_bytes("fire", scrbuff_as_u8).ok();
+                assert!(appm.img2.is_some());
+            }
+
+            let size = appm.img2.as_ref().unwrap().size_vec2();
+            let tid = appm.img2.as_ref().unwrap().texture_id(ui.ctx());
+            ui.image(tid, size);
+        }
+
         egui::CentralPanel::default().show(ctx, |ui| {
             // The central panel the region left after adding TopPanel's and SidePanel's
 
@@ -256,8 +294,11 @@ impl eframe::App for AppModel {
                 // 1. The first image
                 load_image1(self, ui);
 
-                // 2. Load 2nd image from a file
-                let _ = load_image2(self, ui, frame);
+                // 2a. Load 2nd image from a file
+                // let _ = load_image2(self, ui, frame);
+
+                // 2b. Load fire effect image.
+                load_fire_image(self, ui);
 
                 // 3. Bezier curve
                 //self.ui_content(ui);
