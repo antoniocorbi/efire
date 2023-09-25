@@ -254,6 +254,20 @@ impl eframe::App for AppModel {
             Ok(())
         }
 
+        // fn convert_to_flat_array(arr: [[u8; 4]; SIZE]) -> [u8; 4 * SIZE] {
+        //     arr.into_iter().flat_map(|x| x).collect()
+        // }
+
+        fn convert_to_flat_array(arr: &[Color32; SIZE]) -> [u8; 4 * SIZE] {
+            let mut flat_arr = [0; 4 * SIZE];
+            for i in 0..SIZE {
+                for j in 0..4 {
+                    flat_arr[i * 4 + j] = arr[i][j];
+                }
+            }
+            return flat_arr;
+        }
+
         fn load_image3(appm: &mut AppModel, ui: &mut egui::Ui) {
             // let image = image::load_from_memory(image_data)?; // &[u8]
             // let size = [image.width() as _, image.height() as _];
@@ -271,10 +285,20 @@ impl eframe::App for AppModel {
 
             draw_next_frame(screen, fbuff, pal, rng);
 
-            let scrbuff_as_u8 = unsafe {
-                std::mem::transmute::<&ScrBuff, &[u8; 4*SIZE]>(&appm.screen)
-            };
-            let cimg = eframe::egui::ColorImage::from_rgba_unmultiplied([WIDTH, HEIGHT], scrbuff_as_u8);
+            // let scrbuff_as_u8 = unsafe {
+            //     std::mem::transmute::<&ScrBuff, &[u8; 4*SIZE]>(&appm.screen)
+            // };
+
+            let scrbuff_as_u8 = convert_to_flat_array(&appm.screen);
+
+            //let image = image::load_from_memory(&scrbuff_as_u8).unwrap();
+            //let size = [image.width() as _, image.height() as _];
+            //let image_buffer = image.to_rgba8();
+            //let pixels = image_buffer.as_flat_samples();
+
+            let cimg = eframe::egui::ColorImage::from_rgba_unmultiplied([WIDTH, HEIGHT], &scrbuff_as_u8);
+            //let cimg = eframe::egui::ColorImage::from_rgba_unmultiplied(size, pixels.as_slice());
+
             if appm.texture2.is_none() {
                 println!("IMAGE FIRST CREATED FROM TXT2");
             } else {
@@ -287,7 +311,6 @@ impl eframe::App for AppModel {
 
             ui.image(texture, texture.size_vec2());
             ui.ctx().request_repaint();
-
         }
 
         fn load_fire_image(appm: &mut AppModel, ui: &mut egui::Ui) {
