@@ -90,6 +90,9 @@ pub struct AppModel {
 
     /// Second image
     img2: Option<RetainedImage>,
+
+    /// Second image as gpu texture
+    texture2: Option<egui::TextureHandle>,
 }
 
 impl Default for AppModel {
@@ -129,6 +132,7 @@ impl Default for AppModel {
             bounding_box_stroke: Stroke::new(0.0, Color32::LIGHT_GREEN.linear_multiply(0.25)),
             texture1: None,
             img2: None,
+            texture2: None,
         }
     }
 }
@@ -162,7 +166,7 @@ impl eframe::App for AppModel {
 
         let Self { label, value, pal, fire_buffer, screen, rng,
                    degree, control_points, stroke, fill, aux_stroke,
-                   bounding_box_stroke, texture1, img2, } = self;
+                   bounding_box_stroke, texture1, img2, texture2, } = self;
 
         // Examples of how to create different panels and windows.
         // Pick whichever suits you.
@@ -209,7 +213,7 @@ impl eframe::App for AppModel {
             });
         });
 
-        fn load_image1(appm: &mut AppModel, ui: &mut egui::Ui) {
+        fn load_image_from_colorimage(appm: &mut AppModel, ui: &mut egui::Ui) {
             let texture: &egui::TextureHandle = appm.texture1.get_or_insert_with(|| {
                 // Load the texture only once.
                 ui.ctx().load_texture(
@@ -227,7 +231,7 @@ impl eframe::App for AppModel {
         }
 
         // https://stackoverflow.com/questions/75728074/simplest-way-to-display-an-image-from-a-filepath
-        fn load_image2(appm: &mut AppModel, ui: &mut egui::Ui, frame: &mut eframe::Frame) -> Result<(), Box<dyn std::error::Error>> {
+        fn load_image_from_file(appm: &mut AppModel, ui: &mut egui::Ui, frame: &mut eframe::Frame) -> Result<(), Box<dyn std::error::Error>> {
             use std::io::Read;
 
             let filename = "assets/icon-256.png";
@@ -250,6 +254,9 @@ impl eframe::App for AppModel {
             Ok(())
         }
 
+        // For updating the texture:
+        // https://github.com/emilk/egui/discussions/2994 +
+        // https://docs.rs/egui/0.22.0/egui/struct.TextureHandle.html#method.set
         fn load_fire_image(appm: &mut AppModel, ui: &mut egui::Ui) {
             let screen = &mut appm.screen;
             let fbuff  = &mut appm.fire_buffer;
@@ -279,8 +286,49 @@ impl eframe::App for AppModel {
             ui.image(tid, size);
         }
 
+        fn show_fractal_image(appm: &mut AppModel, ui: &mut egui::Ui) {
+            use image::Pixel;
+
+            let texture: &egui::TextureHandle;
+
+            if appm.texture2.is_none() {
+                //println!("NONE!");
+                let img = compute_fractal_image();
+
+                let size = [img.width() as usize, img.height() as usize];
+                let mut pixels = Vec::with_capacity(size[0] * size[1]);
+                for y in 0..size[1] {
+                    for x in 0..size[0] {
+                        let pixel = img.get_pixel(x as u32, y as u32);
+                        let pixel = pixel.to_rgba().0;
+                        pixels.push(
+                            egui::Color32::from_rgba_premultiplied(
+                                pixel[0], pixel[1], pixel[2], pixel[3],
+                            )
+                        );
+                    }
+                }
+
+                let ci = egui::ColorImage { size, pixels };
+
+                texture = appm.texture2.get_or_insert_with(|| {
+                    // Load the texture only once.
+                    ui.ctx().load_texture("fractal", ci, Default::default())
+                });
+
+            } else {
+                texture = appm.texture2.as_ref().unwrap();
+            }
+
+            // Show the image:
+            //ui.add(egui::Image::new(texture, texture.size_vec2()));
+
+            // Shorter version:
+            ui.image(texture, texture.size_vec2());
+        }
+
         // An example of generating julia fractals.
-        fn fractal_image () {
+        fn compute_fractal_image () -> image::RgbaImage {
             let imgx = WIDTH as u32;
             let imgy = HEIGHT as u32;
 
@@ -288,13 +336,13 @@ impl eframe::App for AppModel {
             let scaley = 3.0 / imgy as f32;
 
             // Create a new ImgBuf with width: imgx and height: imgy
-            let mut imgbuf = image::ImageBuffer::new(imgx, imgy);
+            let mut imgbuf = image::RgbaImage::new(imgx, imgy);
 
             // Iterate over the coordinates and pixels of the image
             for (x, y, pixel) in imgbuf.enumerate_pixels_mut() {
                 let r = (0.3 * x as f32) as u8;
                 let b = (0.3 * y as f32) as u8;
-                *pixel = image::Rgb([r, 0, b]);
+                *pixel = image::Rgba([r, 0, b, 255]);
             }
 
             // A redundant loop to demonstrate reading image data
@@ -313,13 +361,19 @@ impl eframe::App for AppModel {
                     }
 
                     let pixel = imgbuf.get_pixel_mut(x, y);
-                    let image::Rgb(data) = *pixel;
-                    *pixel = image::Rgb([data[0], i as u8, data[2]]);
+                    let image::Rgba(data) = *pixel;
+                    *pixel = image::Rgba([data[0], i as u8, data[2], 255]);
                 }
             }
 
             // Save the image as “fractal.png”, the format is deduced from the path
-            imgbuf.save("fractal.png").unwrap();
+            // imgbuf.save("fractal.png").unwrap();
+
+            // let width  = imgbuf.width() as u32;
+            // let height = imgbuf.height() as u32;
+            // let res = image::RgbaImage::from_raw(width, height, imgbuf.to_vec()).or(None);
+
+            imgbuf
         }
 
         egui::CentralPanel::default().show(ctx, |ui| {
@@ -334,16 +388,15 @@ impl eframe::App for AppModel {
             egui::warn_if_debug_build(ui);
 
             Frame::canvas(ui.style()).show(ui, |ui| {
-                fractal_image();
-
                 // 1. The first image
-                load_image1(self, ui);
+                load_image_from_colorimage(self, ui);
 
                 // 2a. Load 2nd image from a file
-                // let _ = load_image2(self, ui, frame);
+                // let _ = load_image_from_file(self, ui, frame);
 
                 // 2b. Load fire effect image.
-                load_fire_image(self, ui);
+                //load_fire_image(self, ui);
+                show_fractal_image(self,ui);
 
                 // 3. Bezier curve
                 //self.ui_content(ui);
@@ -430,5 +483,8 @@ impl eframe::App for AppModel {
                 ui.label("You would normally choose either panels OR windows.");
             });
         }
+
+        // Continuous update
+        ctx.request_repaint();
     }
 }
