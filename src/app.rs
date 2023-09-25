@@ -90,6 +90,9 @@ pub struct AppModel {
 
     /// Second image
     img2: Option<RetainedImage>,
+
+    /// Fire image
+    texture2: Option<egui::TextureHandle>,
 }
 
 impl Default for AppModel {
@@ -129,6 +132,7 @@ impl Default for AppModel {
             bounding_box_stroke: Stroke::new(0.0, Color32::LIGHT_GREEN.linear_multiply(0.25)),
             texture1: None,
             img2: None,
+            texture2: None,
         }
     }
 }
@@ -162,7 +166,7 @@ impl eframe::App for AppModel {
 
         let Self { label, value, pal, fire_buffer, screen, rng,
                    degree, control_points, stroke, fill, aux_stroke,
-                   bounding_box_stroke, texture1, img2, } = self;
+                   bounding_box_stroke, texture1, img2, texture2,} = self;
 
         // Examples of how to create different panels and windows.
         // Pick whichever suits you.
@@ -250,6 +254,42 @@ impl eframe::App for AppModel {
             Ok(())
         }
 
+        fn load_image3(appm: &mut AppModel, ui: &mut egui::Ui) {
+            // let image = image::load_from_memory(image_data)?; // &[u8]
+            // let size = [image.width() as _, image.height() as _];
+            // let image_buffer = image.to_rgba8();
+            // let pixels = image_buffer.as_flat_samples();
+            // Ok(ColorImage::from_rgba_unmultiplied(
+            //     size,
+            //     pixels.as_slice(),
+            // ))
+
+            let screen = &mut appm.screen;
+            let fbuff  = &mut appm.fire_buffer;
+            let pal    = &appm.pal;
+            let rng    = &mut appm.rng;
+
+            draw_next_frame(screen, fbuff, pal, rng);
+
+            let scrbuff_as_u8 = unsafe {
+                std::mem::transmute::<&ScrBuff, &[u8; 4*SIZE]>(&appm.screen)
+            };
+            let cimg = eframe::egui::ColorImage::from_rgba_unmultiplied([WIDTH, HEIGHT], scrbuff_as_u8);
+            if appm.texture2.is_none() {
+                println!("IMAGE FIRST CREATED FROM TXT2");
+            } else {
+                println!("IMAGE RE - CREATED FROM TXT2");
+            }
+
+            let texture: &egui::TextureHandle =
+            appm.texture2.insert(ui.ctx().load_texture("fireimg",
+                                                       cimg, Default::default()));
+
+            ui.image(texture, texture.size_vec2());
+            ui.ctx().request_repaint();
+
+        }
+
         fn load_fire_image(appm: &mut AppModel, ui: &mut egui::Ui) {
             let screen = &mut appm.screen;
             let fbuff  = &mut appm.fire_buffer;
@@ -298,7 +338,8 @@ impl eframe::App for AppModel {
                 // let _ = load_image2(self, ui, frame);
 
                 // 2b. Load fire effect image.
-                load_fire_image(self, ui);
+                //load_fire_image(self, ui);
+                load_image3(self, ui);
 
                 // 3. Bezier curve
                 //self.ui_content(ui);
