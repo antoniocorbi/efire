@@ -371,13 +371,14 @@ impl eframe::App for AppModel {
             let size = [WIDTH, HEIGHT];
             let ci = egui::ColorImage { size, pixels };
 
-            let texture = appm.texture2.get_or_insert_with(|| {
-                // Load the texture only once.
-                ui.ctx().load_texture("fire", ci, Default::default())
-            });
+            // let texture = appm.texture2.get_or_insert_with(|| {
+            //     // Load the texture only once.
+            //     ui.ctx().load_texture("fire", ci, Default::default())
+            // });
 
+            let texture = ui.ctx().load_texture("fire", ci, Default::default());
             let tsize = texture.size_vec2();
-            ui.image(texture, tsize);
+            ui.image(&texture, tsize);
         }
 
         egui::CentralPanel::default().show(ctx, |ui| {

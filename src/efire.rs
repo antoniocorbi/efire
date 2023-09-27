@@ -125,7 +125,7 @@ fn convert_fire_buffer_to_screen(fire_buf: &[u8], pal: &[Color], screen: &mut [C
 /// image, using the previous frame as input
 ///
 pub fn draw_next_frame(screen: &mut [Color], fire_buf: &mut[u8], pal: &[Color], rng: &mut Wyrand) {
-    static mut FRN : u64 = 1;
+    // static mut FRN : u64 = 1;
     // Just for visual debugging purposes
     // draw_the_palette(screen, pal);
 
@@ -134,8 +134,8 @@ pub fn draw_next_frame(screen: &mut [Color], fire_buf: &mut[u8], pal: &[Color], 
     calculate_next_fire_frame(fire_buf);
     convert_fire_buffer_to_screen(fire_buf, pal, screen);
 
-    println!("FRAME: {}", unsafe {FRN});
-    unsafe {FRN += 1};
+    // println!("FRAME: {}", unsafe {FRN});
+    // unsafe {FRN += 1};
 }
 
 // -- Code from rust-vs-c: ^ ----------------------------------------------
