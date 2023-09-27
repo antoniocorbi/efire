@@ -376,9 +376,13 @@ impl eframe::App for AppModel {
             //     ui.ctx().load_texture("fire", ci, Default::default())
             // });
 
-            let texture = ui.ctx().load_texture("fire", ci, Default::default());
-            let tsize = texture.size_vec2();
-            ui.image(&texture, tsize);
+            if appm.texture2.is_none() {
+                appm.texture2 = Some(ui.ctx().load_texture("fire", ci, Default::default()));
+            } else {
+                appm.texture2.as_mut().unwrap().set(ci, Default::default());
+            }
+            let tsize = appm.texture2.as_ref().unwrap().size_vec2();
+            ui.image(appm.texture2.as_ref().unwrap(), tsize);
         }
 
         egui::CentralPanel::default().show(ctx, |ui| {
