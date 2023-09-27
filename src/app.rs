@@ -231,7 +231,10 @@ impl eframe::App for AppModel {
         }
 
         // https://stackoverflow.com/questions/75728074/simplest-way-to-display-an-image-from-a-filepath
-        fn load_image_from_file(appm: &mut AppModel, ui: &mut egui::Ui, frame: &mut eframe::Frame) -> Result<(), Box<dyn std::error::Error>> {
+        fn load_image_from_file(appm: &mut AppModel,
+                                ui: &mut egui::Ui,
+                                _frame: &mut eframe::Frame)
+                                -> Result<(), Box<dyn std::error::Error>> {
             use std::io::Read;
 
             let filename = "assets/icon-256.png";
@@ -252,38 +255,6 @@ impl eframe::App for AppModel {
             ui.image(tid, size);
 
             Ok(())
-        }
-
-        // For updating the texture:
-        // https://github.com/emilk/egui/discussions/2994 +
-        // https://docs.rs/egui/0.22.0/egui/struct.TextureHandle.html#method.set
-        fn load_fire_image(appm: &mut AppModel, ui: &mut egui::Ui) {
-            let screen = &mut appm.screen;
-            let fbuff  = &mut appm.fire_buffer;
-            let pal    = &appm.pal;
-            let rng    = &mut appm.rng;
-
-            draw_next_frame(screen, fbuff, pal, rng);
-
-            // dbg!(screen);
-            // dbg!(appm.screen);
-
-            let scrbuff_as_u8 = unsafe {
-                std::mem::transmute::<&ScrBuff, &[u8; 4*SIZE]>(&appm.screen)
-            };
-
-            // if appm.img2.is_none() {
-            //     appm.img2 = RetainedImage::from_image_bytes("fire", &appm.screen).ok();
-            // }
-
-            if appm.img2.is_none() {
-                appm.img2 = RetainedImage::from_image_bytes("fire", scrbuff_as_u8).ok();
-                assert!(appm.img2.is_some());
-            }
-
-            let size = appm.img2.as_ref().unwrap().size_vec2();
-            let tid = appm.img2.as_ref().unwrap().texture_id(ui.ctx());
-            ui.image(tid, size);
         }
 
         fn show_fractal_image(appm: &mut AppModel, ui: &mut egui::Ui) {
@@ -327,7 +298,9 @@ impl eframe::App for AppModel {
             ui.image(texture, texture.size_vec2());
         }
 
-        // An example of generating julia fractals.
+        /*
+         *  Example of fractal image using julia fractals.
+         */
         fn compute_fractal_image () -> image::RgbaImage {
             let imgx = WIDTH as u32;
             let imgy = HEIGHT as u32;
@@ -339,6 +312,7 @@ impl eframe::App for AppModel {
             let mut imgbuf = image::RgbaImage::new(imgx, imgy);
 
             // Iterate over the coordinates and pixels of the image
+            // in order to set the background
             for (x, y, pixel) in imgbuf.enumerate_pixels_mut() {
                 let r = (0.3 * x as f32) as u8;
                 let b = (0.3 * y as f32) as u8;
@@ -376,6 +350,36 @@ impl eframe::App for AppModel {
             imgbuf
         }
 
+        // For updating the texture:
+        // https://github.com/emilk/egui/discussions/2994 +
+        // https://docs.rs/egui/0.22.0/egui/struct.TextureHandle.html#method.set
+        fn show_fire_image(appm: &mut AppModel, ui: &mut egui::Ui) {
+            let screen = &mut appm.screen;
+            let fbuff  = &mut appm.fire_buffer;
+            let pal    = &appm.pal;
+            let rng    = &mut appm.rng;
+
+            draw_next_frame(screen, fbuff, pal, rng);
+
+            // dbg!(screen);
+            // dbg!(appm.screen);
+
+            // let i = (y*WIDTH + x) as usize;   // i = index from (x,y) coords
+
+
+            let pixels = screen.to_vec();
+            let size = [WIDTH, HEIGHT];
+            let ci = egui::ColorImage { size, pixels };
+
+            let texture = appm.texture2.get_or_insert_with(|| {
+                // Load the texture only once.
+                ui.ctx().load_texture("fire", ci, Default::default())
+            });
+
+            let tsize = texture.size_vec2();
+            ui.image(texture, tsize);
+        }
+
         egui::CentralPanel::default().show(ctx, |ui| {
             // The central panel the region left after adding TopPanel's and SidePanel's
 
@@ -395,8 +399,8 @@ impl eframe::App for AppModel {
                 // let _ = load_image_from_file(self, ui, frame);
 
                 // 2b. Load fire effect image.
-                //load_fire_image(self, ui);
-                show_fractal_image(self,ui);
+                show_fire_image(self, ui);
+                //show_fractal_image(self,ui);
 
                 // 3. Bezier curve
                 //self.ui_content(ui);
