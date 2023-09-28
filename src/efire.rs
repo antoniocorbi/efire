@@ -17,6 +17,19 @@ use crate::app::{HEIGHT, WIDTH, PALSIZE, SIZE, Palette, Color, };
 
 use tinyrand::*;
 
+mod extras {
+    use super::*;
+
+    pub fn gen_random_pixel(rng: &mut Wyrand) -> (usize, usize, usize){
+        // Try initially with all the palette.
+        let pal_id = rng.next_range(0..PALSIZE);
+        let x = rng.next_range(10..WIDTH-10);
+        let y = rng.next_range(200..HEIGHT-20);
+
+        (x, y, pal_id)
+    }
+}
+
 // -- Code from rust-vs-c: V ----------------------------------------------
 pub fn generate_palette() -> Palette {
     let mut pal: Palette = [ Color::default(); PALSIZE ];
@@ -119,12 +132,21 @@ fn convert_fire_buffer_to_screen(fire_buf: &[u8], pal: &[Color], screen: &mut [C
     }
 }
 
+/// Compute random pixels
+fn compute_random_pixels (fire_buf: &mut [u8],  rng: &mut Wyrand, nrandpx: u8) {
+    for _ in 0..nrandpx {
+        let (x, y, pal_id) = extras::gen_random_pixel(rng);
+        let i = (y*WIDTH + x) as usize;   // i = index from (x,y) coords
+        fire_buf[i] = pal_id as u8;
+    }
+}
+
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 /// Performs all the operations required to draw the next frame in the CPU
 /// image, using the previous frame as input
 ///
-pub fn draw_next_frame(screen: &mut [Color], fire_buf: &mut[u8], pal: &[Color], rng: &mut Wyrand) {
+pub fn draw_next_frame(screen: &mut [Color], fire_buf: &mut[u8], pal: &[Color], rng: &mut Wyrand, nrandpx: u8) {
     // static mut FRN : u64 = 1;
     // Just for visual debugging purposes
     // draw_the_palette(screen, pal);
@@ -132,6 +154,10 @@ pub fn draw_next_frame(screen: &mut [Color], fire_buf: &mut[u8], pal: &[Color], 
     // Actual steps to calculate next frame
     fill_bottom_with_random_ashes(fire_buf, rng);
     calculate_next_fire_frame(fire_buf);
+
+    // introduce random points.
+    compute_random_pixels(fire_buf, rng, nrandpx);
+
     convert_fire_buffer_to_screen(fire_buf, pal, screen);
 
     // println!("FRAME: {}", unsafe {FRN});

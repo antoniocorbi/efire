@@ -54,7 +54,7 @@ pub struct AppModel {
 
     // this how you opt-out of serialization of a member
     // #[serde(skip)]
-    value: f32,
+    nrandpx: u8,
 
     // The fire palette
     pal: Palette,
@@ -114,7 +114,7 @@ impl Default for AppModel {
         Self {
             // Example stuff:
             label: "Hello World!".to_owned(),
-            value: 2.7,
+            nrandpx: 0,
             pal,
             fire_buffer,
             screen,
@@ -164,7 +164,7 @@ impl eframe::App for AppModel {
     /// Put your widgets into a `SidePanel`, `TopPanel`, `CentralPanel`, `Window` or `Area`.
     fn update(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
 
-        let Self { label, value, pal, fire_buffer, screen, rng,
+        let Self { label, nrandpx, pal, fire_buffer, screen, rng,
                    degree, control_points, stroke, fill, aux_stroke,
                    bounding_box_stroke, texture1, img2, texture2, } = self;
 
@@ -193,9 +193,9 @@ impl eframe::App for AppModel {
                 ui.text_edit_singleline(label);
             });
 
-            ui.add(egui::Slider::new(value, 0.0..=10.0).text("value"));
+            ui.add(egui::Slider::new(nrandpx, 0..=255).text("Random Pixels"));
             if ui.button("Increment").clicked() {
-                *value += 1.0;
+                *nrandpx += 1;
             }
 
             ui.with_layout(egui::Layout::bottom_up(egui::Align::LEFT), |ui| {
@@ -353,13 +353,13 @@ impl eframe::App for AppModel {
         // For updating the texture:
         // https://github.com/emilk/egui/discussions/2994 +
         // https://docs.rs/egui/0.22.0/egui/struct.TextureHandle.html#method.set
-        fn show_fire_image(appm: &mut AppModel, ui: &mut egui::Ui) {
+        fn show_fire_image(appm: &mut AppModel, ui: &mut egui::Ui, nrandpx: u8) {
             let screen = &mut appm.screen;
             let fbuff  = &mut appm.fire_buffer;
             let pal    = &appm.pal;
             let rng    = &mut appm.rng;
 
-            draw_next_frame(screen, fbuff, pal, rng);
+            draw_next_frame(screen, fbuff, pal, rng, nrandpx);
 
             // dbg!(screen);
             // dbg!(appm.screen);
@@ -404,7 +404,7 @@ impl eframe::App for AppModel {
                 // let _ = load_image_from_file(self, ui, frame);
 
                 // 2b. Load fire effect image.
-                show_fire_image(self, ui);
+                show_fire_image(self, ui, self.nrandpx);
                 //show_fractal_image(self,ui);
 
                 // 3. Bezier curve
