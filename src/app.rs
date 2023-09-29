@@ -15,17 +15,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 // -- Uses: ---------------------------------------------------------------
-use egui_extras::RetainedImage;
-use std::fs::File;
-
-use std::vec::Vec;
-
-use eframe::egui::{
-    Color32, Frame, Vec2, Pos2, pos2, Rect, Sense,
-    Stroke, emath, epaint::{self, CubicBezierShape,
-                            PathShape, QuadraticBezierShape}, Shape::{self, *}
-};
-
+use eframe::egui::{Color32, Frame };
 use crate::efire::my_draw_next_frame;
 use tinyrand::*;
 
@@ -257,7 +247,7 @@ impl eframe::App for AppModel {
             ui.label("se pueden generar hasta 255 de ellos. Tanto sus coordenadas (X,Y) como color son aleatorios.");
             ui.label("El color es elegido de entre los proporcionados por la paleta.");
             ui.label("El resto de parámetros son los pertenecientes al filtro de convolución.\n");
-            ui.label("(c) GPL v2, 2023, Antonio-M. Corbi Bellot. DLSI-UA.\n");
+            ui.label("(c) GPL v3, 2023, Antonio-M. Corbi Bellot. DLSI-UA.\n");
         });
 
         // Continuous update
