@@ -1,5 +1,5 @@
 #![warn(clippy::all, rust_2018_idioms)]
-// Copyright (C) 2023
+// Copyright (C) 2023, Antonio-M. Corbi Bellot.
 
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
