@@ -171,15 +171,25 @@ impl eframe::App for AppModel {
         egui::SidePanel::left("side_panel").show(ctx, |ui| {
             ui.heading("Simulation Parameters");
 
-            ui.horizontal(|ui| {
-                ui.label(&*label);
-                //ui.text_edit_singleline(label);
-            });
+            ui.label("Fire effect in Rust + egui!");
 
+            // Random pixels
             ui.add(egui::Slider::new(nrandpx, 0..=255).text("Random Pixels"));
-            if ui.button("Increment").clicked() {
-                *nrandpx += 1;
-            }
+            // if ui.button("Increment").clicked() {
+            //     *nrandpx += 1;
+            // }
+
+            // Convolution parameters
+            ui.add(egui::Slider::new(left,   0..=500).text("Left Pixel"));
+            ui.add(egui::Slider::new(own,    0..=500).text("Own Pixel"));
+            ui.add(egui::Slider::new(right,  0..=500).text("Right Pixel"));
+            ui.add(egui::Slider::new(dleft,  0..=500).text("Down Left Pixel"));
+            ui.add(egui::Slider::new(down,   0..=500).text("Down Pixel"));
+            ui.add(egui::Slider::new(dright, 0..=500).text("Down Right Pixel"));
+
+            let totalp: String = format!("Param. Count: {}", *left +
+                                         *own + *right + *dleft + *down + *dright);
+            ui.label(totalp);
 
             ui.with_layout(egui::Layout::bottom_up(egui::Align::LEFT), |ui| {
                 ui.horizontal(|ui| {
@@ -246,6 +256,8 @@ impl eframe::App for AppModel {
             ui.label("Los pixeles aleatorios se generan en una region cetrada vertical y horizontalmente.");
             ui.label("se pueden generar hasta 255 de ellos. Tanto sus coordenadas (X,Y) como color son aleatorios.");
             ui.label("El color es elegido de entre los proporcionados por la paleta.");
+            ui.label("El resto de parámetros son los pertenecientes al filtro de convolución.\n");
+            ui.label("(c) GPL v2, 2023, Antonio-M. Corbi Bellot. DLSI-UA.\n");
         });
 
         // Continuous update
