@@ -26,7 +26,7 @@ use eframe::egui::{
                             PathShape, QuadraticBezierShape}, Shape::{self, *}
 };
 
-use crate::efire::draw_next_frame;
+use crate::efire::my_draw_next_frame;
 use tinyrand::*;
 
 // -- Constants: ----------------------------------------------------------
@@ -72,12 +72,12 @@ pub struct AppModel {
     pub texture2: Option<egui::TextureHandle>,
 
     // Parámetros del filtro de convolucion
-    pub left: u16,
-    pub own: u16,
-    pub right: u16,
-    pub dleft: u16,
-    pub down: u16,
-    pub dright: u16,
+    pub left: u64,
+    pub own: u64,
+    pub right: u64,
+    pub dleft: u64,
+    pub down: u64,
+    pub dright: u64,
 }
 
 impl Default for AppModel {
@@ -131,7 +131,7 @@ impl AppModel {
         Default::default()
     }
 
-    fn param_count(&self) -> u16 {
+    pub fn param_count(&self) -> u64 {
         self.left + self.own + self.right + self.dleft + self.down + self.dright
     }
 }
@@ -148,6 +148,8 @@ impl eframe::App for AppModel {
 
         let Self { label, nrandpx, pal, fire_buffer, screen, rng,
                    texture2, left, own, right, dleft, down, dright} = self;
+
+        let title = &*(label.clone());
 
         // Examples of how to create different panels and windows.
         // Pick whichever suits you.
@@ -194,109 +196,11 @@ impl eframe::App for AppModel {
             });
         });
 
-        fn show_fractal_image(appm: &mut AppModel, ui: &mut egui::Ui) {
-            use image::Pixel;
-
-            let texture: &egui::TextureHandle;
-
-            if appm.texture2.is_none() {
-                //println!("NONE!");
-                let img = compute_fractal_image();
-
-                let size = [img.width() as usize, img.height() as usize];
-                let mut pixels = Vec::with_capacity(size[0] * size[1]);
-                for y in 0..size[1] {
-                    for x in 0..size[0] {
-                        let pixel = img.get_pixel(x as u32, y as u32);
-                        let pixel = pixel.to_rgba().0;
-                        pixels.push(
-                            egui::Color32::from_rgba_premultiplied(
-                                pixel[0], pixel[1], pixel[2], pixel[3],
-                            )
-                        );
-                    }
-                }
-
-                let ci = egui::ColorImage { size, pixels };
-
-                texture = appm.texture2.get_or_insert_with(|| {
-                    // Load the texture only once.
-                    ui.ctx().load_texture("fractal", ci, Default::default())
-                });
-
-            } else {
-                texture = appm.texture2.as_ref().unwrap();
-            }
-
-            // Show the image:
-            //ui.add(egui::Image::new(texture, texture.size_vec2()));
-
-            // Shorter version:
-            ui.image(texture, texture.size_vec2());
-        }
-
-        /*
-         *  Example of fractal image using julia fractals.
-         */
-        fn compute_fractal_image () -> image::RgbaImage {
-            let imgx = WIDTH as u32;
-            let imgy = HEIGHT as u32;
-
-            let scalex = 3.0 / imgx as f32;
-            let scaley = 3.0 / imgy as f32;
-
-            // Create a new ImgBuf with width: imgx and height: imgy
-            let mut imgbuf = image::RgbaImage::new(imgx, imgy);
-
-            // Iterate over the coordinates and pixels of the image
-            // in order to set the background
-            for (x, y, pixel) in imgbuf.enumerate_pixels_mut() {
-                let r = (0.3 * x as f32) as u8;
-                let b = (0.3 * y as f32) as u8;
-                *pixel = image::Rgba([r, 0, b, 255]);
-            }
-
-            // A redundant loop to demonstrate reading image data
-            for x in 0..imgx {
-                for y in 0..imgy {
-                    let cx = y as f32 * scalex - 1.5;
-                    let cy = x as f32 * scaley - 1.5;
-
-                    let c = num_complex::Complex::new(-0.4, 0.6);
-                    let mut z = num_complex::Complex::new(cx, cy);
-
-                    let mut i = 0;
-                    while i < 255 && z.norm() <= 2.0 {
-                        z = z * z + c;
-                        i += 1;
-                    }
-
-                    let pixel = imgbuf.get_pixel_mut(x, y);
-                    let image::Rgba(data) = *pixel;
-                    *pixel = image::Rgba([data[0], i as u8, data[2], 255]);
-                }
-            }
-
-            // Save the image as “fractal.png”, the format is deduced from the path
-            // imgbuf.save("fractal.png").unwrap();
-
-            // let width  = imgbuf.width() as u32;
-            // let height = imgbuf.height() as u32;
-            // let res = image::RgbaImage::from_raw(width, height, imgbuf.to_vec()).or(None);
-
-            imgbuf
-        }
-
         // For updating the texture:
         // https://github.com/emilk/egui/discussions/2994 +
         // https://docs.rs/egui/0.22.0/egui/struct.TextureHandle.html#method.set
         fn show_fire_image(appm: &mut AppModel, ui: &mut egui::Ui, nrandpx: u8) {
-            let screen = &mut appm.screen;
-            let fbuff  = &mut appm.fire_buffer;
-            let pal    = &appm.pal;
-            let rng    = &mut appm.rng;
-
-            draw_next_frame(screen, fbuff, pal, rng, nrandpx);
+            my_draw_next_frame(appm);
 
             // dbg!(screen);
             // dbg!(appm.screen);
@@ -304,7 +208,7 @@ impl eframe::App for AppModel {
             // let i = (y*WIDTH + x) as usize;   // i = index from (x,y) coords
 
 
-            let pixels = screen.to_vec();
+            let pixels = appm.screen.to_vec();
             let size = [WIDTH, HEIGHT];
             let ci = egui::ColorImage { size, pixels };
 
@@ -325,7 +229,7 @@ impl eframe::App for AppModel {
         egui::CentralPanel::default().show(ctx, |ui| {
             // The central panel the region left after adding TopPanel's and SidePanel's
 
-            ui.heading("Fire Effect in Rust+egui");
+            ui.heading(title);
             ui.hyperlink("https://github.com/emilk/eframe_template");
             ui.add(egui::github_link_file!(
                 "https://github.com/emilk/eframe_template/blob/master/",

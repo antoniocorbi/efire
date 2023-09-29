@@ -101,6 +101,29 @@ fn calculate_next_fire_frame(fire_buf: &mut[u8]) {
     }
 }
 
+pub fn my_calculate_next_fire_frame(appm: &mut crate::app::AppModel) {
+    // Create a copy of the fire buffer before modifying it
+    let mut old_fire_buf = [0u8; SIZE];
+    old_fire_buf.clone_from_slice(&appm.fire_buffer);
+
+    // For all pixels in the fire_buffer, top to bottom
+    for y in 0..(HEIGHT-1) {
+        for x in 1..(WIDTH-1) {
+            let i = (y*WIDTH + x) as usize;   // i = index from (x,y) coords
+
+            // This Pixel = weighted average of surrounding pixels
+            appm.fire_buffer[i] = ((
+                   appm.left * old_fire_buf[i - 1] as u64
+                +  appm.own * old_fire_buf[i + 0] as u64
+                +  appm.right * old_fire_buf[i + 1] as u64
+                +  appm.dleft * old_fire_buf[i - 1 + WIDTH] as u64
+                +  appm.down * old_fire_buf[i + 0 + WIDTH] as u64
+                +  appm.dright * old_fire_buf[i + 1 + WIDTH] as u64
+            ) / appm.param_count()) as u8;
+        }
+    }
+}
+
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 /// Draw the palette to the screen buffer (CPU) as a 4-pixel-wide
@@ -165,14 +188,14 @@ pub fn draw_next_frame(screen: &mut [Color], fire_buf: &mut[u8], pal: &[Color], 
 }
 
 pub fn my_draw_next_frame(appm: &mut crate::app::AppModel) {
-    let screen = &mut appm.screen;
-    let fbuff  = &mut appm.fire_buffer;
-    let pal    = &appm.pal;
-    let rng    = &mut appm.rng;
-    let nrandpx = appm.nrandpx;
+    // Actual steps to calculate next frame
+    fill_bottom_with_random_ashes(&mut appm.fire_buffer, &mut appm.rng);
+    my_calculate_next_fire_frame(appm);
 
-    draw_next_frame(screen, fbuff, pal, rng, nrandpx);
+    // introduce random points.
+    compute_random_pixels(&mut appm.fire_buffer, &mut appm.rng, appm.nrandpx);
 
+    convert_fire_buffer_to_screen(&mut appm.fire_buffer, &appm.pal, &mut appm.screen);
 }
 
 // -- Code from rust-vs-c: ^ ----------------------------------------------
