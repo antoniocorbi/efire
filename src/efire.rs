@@ -106,18 +106,18 @@ fn calculate_next_fire_frame(fire_buf: &mut[u8]) {
 /// Draw the palette to the screen buffer (CPU) as a 4-pixel-wide
 /// vertical line
 ///
-fn draw_the_palette(screen: &mut [Color], pal: &[Color]) {
-    const X:usize = 50;
+// fn draw_the_palette(screen: &mut [Color], pal: &[Color]) {
+//     const X:usize = 50;
 
-    for y in 0..pal.len() {
-        let init = y*WIDTH + X;    // Coordinates (x,y)
-        let pixels = &mut screen[ init..(init+4) ];
-        pixels[0] = pal[y];
-        pixels[1] = pal[y];
-        pixels[2] = pal[y];
-        pixels[3] = pal[y];
-    }
-}
+//     for y in 0..pal.len() {
+//         let init = y*WIDTH + X;    // Coordinates (x,y)
+//         let pixels = &mut screen[ init..(init+4) ];
+//         pixels[0] = pal[y];
+//         pixels[1] = pal[y];
+//         pixels[2] = pal[y];
+//         pixels[3] = pal[y];
+//     }
+// }
 
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
@@ -162,6 +162,17 @@ pub fn draw_next_frame(screen: &mut [Color], fire_buf: &mut[u8], pal: &[Color], 
 
     // println!("FRAME: {}", unsafe {FRN});
     // unsafe {FRN += 1};
+}
+
+pub fn my_draw_next_frame(appm: &mut crate::app::AppModel) {
+    let screen = &mut appm.screen;
+    let fbuff  = &mut appm.fire_buffer;
+    let pal    = &appm.pal;
+    let rng    = &mut appm.rng;
+    let nrandpx = appm.nrandpx;
+
+    draw_next_frame(screen, fbuff, pal, rng, nrandpx);
+
 }
 
 // -- Code from rust-vs-c: ^ ----------------------------------------------
