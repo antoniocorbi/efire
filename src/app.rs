@@ -107,7 +107,7 @@ impl Default for AppModel {
 
 impl AppModel {
     /// Called once before the first frame.
-    pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
+    pub fn new(_cc: &eframe::CreationContext<'_>) -> Self {
         // This is also where you can customize the look and feel of egui using
         // `cc.egui_ctx.set_visuals` and `cc.egui_ctx.set_fonts`.
 
@@ -136,8 +136,8 @@ impl eframe::App for AppModel {
     /// Put your widgets into a `SidePanel`, `TopPanel`, `CentralPanel`, `Window` or `Area`.
     fn update(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
 
-        let Self { label, nrandpx, pal, fire_buffer, screen, rng,
-                   texture2, left, own, right, dleft, down, dright} = self;
+        let Self { label, nrandpx, pal: _, fire_buffer: _, screen: _, rng: _,
+                   texture2: _, left, own, right, dleft, down, dright} = self;
 
         let title = &*(label.clone());
 
@@ -199,7 +199,7 @@ impl eframe::App for AppModel {
         // For updating the texture:
         // https://github.com/emilk/egui/discussions/2994 +
         // https://docs.rs/egui/0.22.0/egui/struct.TextureHandle.html#method.set
-        fn show_fire_image(appm: &mut AppModel, ui: &mut egui::Ui, nrandpx: u8) {
+        fn show_fire_image(appm: &mut AppModel, ui: &mut egui::Ui, _nrandpx: u8) {
             my_draw_next_frame(appm);
 
             // dbg!(screen);
@@ -222,7 +222,7 @@ impl eframe::App for AppModel {
             } else {
                 appm.texture2.as_mut().unwrap().set(ci, Default::default());
             }
-            let tsize = appm.texture2.as_ref().unwrap().size_vec2();
+            let _tsize = appm.texture2.as_ref().unwrap().size_vec2();
             ui.image(appm.texture2.as_ref().unwrap());
         }
 
