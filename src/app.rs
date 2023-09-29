@@ -170,15 +170,15 @@ impl eframe::App for AppModel {
             // }
 
             // Convolution parameters
-            ui.add(egui::Slider::new(left,   0..=500).text("Left Pixel"));
-            ui.add(egui::Slider::new(own,    0..=500).text("Own Pixel"));
-            ui.add(egui::Slider::new(right,  0..=500).text("Right Pixel"));
-            ui.add(egui::Slider::new(dleft,  0..=500).text("Down Left Pixel"));
-            ui.add(egui::Slider::new(down,   0..=500).text("Down Pixel"));
-            ui.add(egui::Slider::new(dright, 0..=500).text("Down Right Pixel"));
+            ui.add(egui::Slider::new(left,   1..=500).text("Left Pixel"));
+            ui.add(egui::Slider::new(own,    1..=500).text("Own Pixel"));
+            ui.add(egui::Slider::new(right,  1..=500).text("Right Pixel"));
+            ui.add(egui::Slider::new(dleft,  1..=500).text("Down Left Pixel"));
+            ui.add(egui::Slider::new(down,   1..=500).text("Down Pixel"));
+            ui.add(egui::Slider::new(dright, 1..=500).text("Down Right Pixel"));
 
-            let totalp: String = format!("Param. Count: {}", *left +
-                                         *own + *right + *dleft + *down + *dright);
+            let totalp: String = format!("Param. Count: {}", *left + *own +
+                                         *right + *dleft + *down + *dright);
             ui.label(totalp);
 
             ui.with_layout(egui::Layout::bottom_up(egui::Align::LEFT), |ui| {
