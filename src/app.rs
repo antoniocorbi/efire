@@ -223,7 +223,7 @@ impl eframe::App for AppModel {
                 appm.texture2.as_mut().unwrap().set(ci, Default::default());
             }
             let tsize = appm.texture2.as_ref().unwrap().size_vec2();
-            ui.image(appm.texture2.as_ref().unwrap(), tsize);
+            ui.image(appm.texture2.as_ref().unwrap());
         }
 
         egui::CentralPanel::default().show(ctx, |ui| {
