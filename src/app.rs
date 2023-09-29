@@ -243,8 +243,8 @@ impl eframe::App for AppModel {
         });
 
         egui::Window::new("Aclaraciones").show(ctx, |ui| {
-            ui.label("Los pixeles aleatorios se generan en una region cetrada vertical y horizontalmente.");
-            ui.label("se pueden generar hasta 255 de ellos. Tanto sus coordenadas (X,Y) como color son aleatorios.");
+            ui.label("Los pixeles aleatorios se generan en una region centrada vertical y horizontalmente.");
+            ui.label("Se pueden generar hasta 255 de ellos. Tanto sus coordenadas (X,Y) como color son aleatorios.");
             ui.label("El color es elegido de entre los proporcionados por la paleta.");
             ui.label("El resto de parámetros son los pertenecientes al filtro de convolución.\n");
             ui.label("(c) GPL v3, 2023, Antonio-M. Corbi Bellot. DLSI-UA.\n");
