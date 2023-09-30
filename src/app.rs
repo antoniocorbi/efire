@@ -136,8 +136,7 @@ impl eframe::App for AppModel {
     /// Put your widgets into a `SidePanel`, `TopPanel`, `CentralPanel`, `Window` or `Area`.
     fn update(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
 
-        let Self { label, nrandpx, pal: _, fire_buffer: _, screen: _, rng: _,
-                   texture2: _, left, own, right, dleft, down, dright} = self;
+        let Self { label, nrandpx, left, own, right, dleft, down, dright, ..} = self;
 
         let title = &*(label.clone());
 
