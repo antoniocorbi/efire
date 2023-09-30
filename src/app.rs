@@ -198,7 +198,7 @@ impl eframe::App for AppModel {
         // For updating the texture:
         // https://github.com/emilk/egui/discussions/2994 +
         // https://docs.rs/egui/0.22.0/egui/struct.TextureHandle.html#method.set
-        fn show_fire_image(appm: &mut AppModel, ui: &mut egui::Ui, _nrandpx: u8) {
+        fn show_fire_image(appm: &mut AppModel, ui: &mut egui::Ui) {
             my_draw_next_frame(appm);
 
             // dbg!(screen);
@@ -237,7 +237,7 @@ impl eframe::App for AppModel {
             egui::warn_if_debug_build(ui);
 
             Frame::canvas(ui.style()).show(ui, |ui| {
-                show_fire_image(self, ui, self.nrandpx);
+                show_fire_image(self, ui);
             });
         });
 
