@@ -14,13 +14,14 @@ eframe = { version = "0.23.0", default-features = false, features = [
     "glow",          # Use the glow rendering backend. Alternative: "wgpu".
     "persistence",   # Enable restoring app state when restarting the app.
 ] }
+egui_extras = { version = "0.23.0", features = ["image"] }
+
 log = "0.4"
 
 # You only need serde if you want app persistence:
 serde = { version = "1", features = ["derive"] }
 image = "0.24"
 #image = { version = "0.24", features = ["jpeg", "png"] }
-egui_extras = { version = "0.22.0", features = ["image"] }
 num-complex = "0.4.4"
 
 # native:
@@ -28,6 +29,8 @@ num-complex = "0.4.4"
 env_logger = "0.10"
 
 tinyrand = "0.5.0"
+rand = "0.8"
+getrandom = { version = "0.2", features = ["js"] }
 
 # web:
 [target.'cfg(target_arch = "wasm32")'.dependencies]
