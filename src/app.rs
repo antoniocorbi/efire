@@ -17,7 +17,10 @@
 // -- Uses: ---------------------------------------------------------------
 use eframe::egui::{Color32, Frame };
 use crate::efire::my_draw_next_frame;
-use tinyrand::*;
+
+//use tinyrand::*;
+use rand::prelude::*;
+use rand::rngs::SmallRng;
 
 // -- Constants: ----------------------------------------------------------
 pub const WIDTH : usize = 400;
@@ -56,7 +59,8 @@ pub struct AppModel {
     pub screen: ScrBuff,
 
     // The rng
-    pub rng: Wyrand,
+    //pub rng: Wyrand,
+    pub rng: SmallRng,
 
     // Second image as gpu texture
     pub texture2: Option<egui::TextureHandle>,
@@ -83,7 +87,8 @@ impl Default for AppModel {
         let screen: ScrBuff = [Color32::from_rgb(0, 0, 0); SIZE];
 
         // rng: Our tiny random number generator
-        let rng = StdRand::default();
+        //let rng = StdRand::default();
+        let mut rng = SmallRng::from_entropy();
 
 
         Self {

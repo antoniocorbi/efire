@@ -15,16 +15,22 @@
 
 use crate::app::{HEIGHT, WIDTH, PALSIZE, SIZE, Palette, Color, };
 
-use tinyrand::*;
+//use tinyrand::*;
+use rand::Rng;
+use rand::rngs::SmallRng;
 
 mod extras {
     use super::*;
 
-    pub fn gen_random_pixel(rng: &mut Wyrand) -> (usize, usize, usize){
+    pub fn gen_random_pixel(rng: &mut SmallRng) -> (usize, usize, usize){
         // Try initially with all the palette.
-        let pal_id = rng.next_range(0..PALSIZE);
-        let x = rng.next_range(10..WIDTH-10);
-        let y = rng.next_range(200..HEIGHT-20);
+        //let pal_id = rng.next_range(0..PALSIZE);
+        // let x = rng.next_range(10..WIDTH-10);
+        // let y = rng.next_range(200..HEIGHT-20);
+
+        let pal_id = rng.gen_range(0..PALSIZE);
+        let x = rng.gen_range(10..WIDTH-10);
+        let y = rng.gen_range(200..HEIGHT-20);
 
         (x, y, pal_id)
     }
@@ -61,11 +67,11 @@ pub fn generate_palette() -> Palette {
 /// Fill the bottom of the fire_buffer with the ashes. The ashes are no
 /// more than random heat values in the bottom of the screen.
 ///
-fn fill_bottom_with_random_ashes(fire_buf: &mut [u8], rng: &mut Wyrand) {
+fn fill_bottom_with_random_ashes(fire_buf: &mut [u8], rng: &mut SmallRng) {
     let end   = fire_buf.len(); // Last pixel at the end of the buffer
     let start = end - WIDTH;    // 1 row earlier, first pixel
     for x in start..end {
-        fire_buf[x] = rng.next_range(0..PALSIZE) as u8;
+        fire_buf[x] = rng.gen_range(0..PALSIZE) as u8;
     }
 }
 
@@ -156,7 +162,7 @@ fn convert_fire_buffer_to_screen(fire_buf: &[u8], pal: &[Color], screen: &mut [C
 }
 
 /// Compute random pixels
-fn compute_random_pixels (fire_buf: &mut [u8],  rng: &mut Wyrand, nrandpx: u8) {
+fn compute_random_pixels (fire_buf: &mut [u8],  rng: &mut SmallRng, nrandpx: u8) {
     for _ in 0..nrandpx {
         let (x, y, pal_id) = extras::gen_random_pixel(rng);
         let i = (y*WIDTH + x) as usize;   // i = index from (x,y) coords
@@ -169,7 +175,7 @@ fn compute_random_pixels (fire_buf: &mut [u8],  rng: &mut Wyrand, nrandpx: u8) {
 /// Performs all the operations required to draw the next frame in the CPU
 /// image, using the previous frame as input
 ///
-pub fn draw_next_frame(screen: &mut [Color], fire_buf: &mut[u8], pal: &[Color], rng: &mut Wyrand, nrandpx: u8) {
+pub fn draw_next_frame(screen: &mut [Color], fire_buf: &mut[u8], pal: &[Color], rng: &mut SmallRng, nrandpx: u8) {
     // static mut FRN : u64 = 1;
     // Just for visual debugging purposes
     // draw_the_palette(screen, pal);
