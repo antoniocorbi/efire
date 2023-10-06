@@ -88,7 +88,7 @@ impl Default for AppModel {
 
         // rng: Our tiny random number generator
         //let rng = StdRand::default();
-        let mut rng = SmallRng::from_entropy();
+        let rng = SmallRng::from_entropy();
 
 
         Self {
@@ -226,8 +226,13 @@ impl eframe::App for AppModel {
             } else {
                 appm.texture2.as_mut().unwrap().set(ci, Default::default());
             }
-            let _tsize = appm.texture2.as_ref().unwrap().size_vec2();
-            ui.image(appm.texture2.as_ref().unwrap());
+
+            // 0.22.0
+            let tsize = appm.texture2.as_ref().unwrap().size_vec2();
+            ui.image(appm.texture2.as_ref().unwrap(), tsize);
+
+            // 0.23.0
+            //ui.image(appm.texture2.as_ref().unwrap());
         }
 
         egui::CentralPanel::default().show(ctx, |ui| {

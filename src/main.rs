@@ -15,7 +15,10 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-use eframe_template::app::AppModel;
+mod app;
+mod efire;
+
+use crate::app::AppModel;
 
 // When compiling natively:
 #[cfg(not(target_arch = "wasm32"))]
@@ -43,7 +46,7 @@ fn main() {
             .start(
                 "the_canvas_id", // hardcode it
                 web_options,
-                Box::new(|cc| Box::new(eframe_template::AppModel::new(cc))),
+                Box::new(|cc| Box::new(AppModel::new(cc))),
             )
             .await
             .expect("failed to start eframe");

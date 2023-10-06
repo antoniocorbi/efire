@@ -84,6 +84,7 @@ fn fill_bottom_with_random_ashes(fire_buf: &mut [u8], rng: &mut SmallRng) {
 /// dissipates because the average is calculated using integer arithmetics,
 /// which makes the calculation lose decimal digits, losing heat.
 ///
+#[allow(dead_code)]
 fn calculate_next_fire_frame(fire_buf: &mut[u8]) {
     // Create a copy of the fire buffer before modifying it
     let mut old_fire_buf = [0u8; SIZE];
@@ -175,6 +176,7 @@ fn compute_random_pixels (fire_buf: &mut [u8],  rng: &mut SmallRng, nrandpx: u8)
 /// Performs all the operations required to draw the next frame in the CPU
 /// image, using the previous frame as input
 ///
+#[allow(dead_code)]
 pub fn draw_next_frame(screen: &mut [Color], fire_buf: &mut[u8], pal: &[Color], rng: &mut SmallRng, nrandpx: u8) {
     // static mut FRN : u64 = 1;
     // Just for visual debugging purposes
