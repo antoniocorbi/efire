@@ -229,11 +229,11 @@ impl eframe::App for AppModel {
             // The central panel the region left after adding TopPanel's and SidePanel's
 
             ui.heading(title);
-            ui.hyperlink("https://github.com/emilk/eframe_template");
-            ui.add(egui::github_link_file!(
-                "https://github.com/emilk/eframe_template/blob/master/",
-                "Source code."
-            ));
+            // ui.hyperlink("https://github.com/emilk/eframe_template");
+            // ui.add(egui::github_link_file!(
+            //     "https://github.com/emilk/eframe_template/blob/master/",
+            //     "Source code."
+            // ));
             egui::warn_if_debug_build(ui);
 
             Frame::canvas(ui.style()).show(ui, |ui| {
