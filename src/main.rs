@@ -15,7 +15,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-use eframe_template::app::AppModel;
+use efire::app::AppModel;
 
 // When compiling natively:
 #[cfg(not(target_arch = "wasm32"))]
