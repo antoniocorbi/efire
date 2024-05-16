@@ -151,7 +151,8 @@ impl eframe::App for AppModel {
             egui::menu::bar(ui, |ui| {
                 ui.menu_button("File", |ui| {
                     if ui.button("Quit").clicked() {
-                        frame.close();
+                        //frame.close();
+                        ctx.send_viewport_cmd(egui::viewport::ViewportCommand::Close)
                     }
                 });
             });
